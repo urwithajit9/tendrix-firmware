@@ -10,12 +10,20 @@ the main repository: [https://github.com/urwithajit9/tendrix](https://github.com
 **P2-T01 done**: the workspace builds every device image for
 `riscv32imac-unknown-none-elf` and CI builds them on every push.
 
-**P2-T04 in progress**: `fw-common` has the logic the devices share —
-the button's thresholds (FW-009), the LED's precedence (FW-010), the OTA
-rollback deadline (FW-005), device identity (FW-008) and the battery
-conversion (FW-004) — with 49 host tests. The hardware bindings behind it
-(flash via `sequential-storage`, ADC, GPIO, writing an OTA partition) and
-the on-board verification of OTA rollback still need a device.
+**P2-T04 and P2-T05 in progress**: `fw-common` has the logic the devices
+share, with 85 host tests —
+
+* the button's thresholds (FW-009), the LED's precedence (FW-010), the OTA
+  rollback deadline (FW-005), device identity (FW-008), the battery
+  conversion (FW-004);
+* the ESP-NOW frame (FW-022), what may be accepted from the air (PRO-040),
+  ACK and retry (PRO-041), the unsent-reading backlog (FW-003), losing and
+  refinding the coordinator (FW-021) and the pairing window (FW-020).
+
+What still needs a device: the hardware bindings (flash via
+`sequential-storage`, ADC, GPIO, the radio itself, writing an OTA
+partition), and the on-board halves of both tasks — OTA rollback verified
+on a board, and pairing with encrypted traffic between two of them.
 
 ## Layout
 

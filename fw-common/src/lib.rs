@@ -18,9 +18,12 @@
 
 pub mod battery;
 pub mod button;
+pub mod frame;
 pub mod identity;
 pub mod led;
+pub mod link;
 pub mod ota;
+pub mod pairing;
 
 use core::fmt;
 
