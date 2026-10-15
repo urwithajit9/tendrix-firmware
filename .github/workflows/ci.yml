@@ -48,14 +48,21 @@ jobs:
       - name: Build every device image
         run: cargo build --release --workspace
 
-      - name: Lint
-        run: cargo clippy --release --workspace --all-targets -- -D warnings
+      # Libraries and binaries only — deliberately not `--all-targets`.
+      # That would add the test harness, and `libtest` does not exist for a
+      # bare-metal target: the error is `can't find crate for 'test'`, which
+      # says nothing about why. The host job below lints the tests instead.
+      - name: Lint the device images
+        run: cargo clippy --release --workspace -- -D warnings
 
-      # `fw-common` is deliberately free of `esp-hal` so far, so its logic can
-      # be tested without a board (P2-T01); the hardware halves arrive with
-      # P2-T04 and are tested on the bench.
-      - name: Host tests
-        run: cargo test -p fw-common --target x86_64-unknown-linux-gnu
+      # `fw-common` is deliberately free of `esp-hal` so far, so its logic
+      # compiles and runs on the host (P2-T01) — where the test harness does
+      # exist, so its tests can be linted as well as run. The hardware halves
+      # arrive with P2-T04 and are tested on the bench.
+      - name: Lint and test what runs on the host
+        run: |
+          cargo clippy -p fw-common --target x86_64-unknown-linux-gnu --all-targets -- -D warnings
+          cargo test -p fw-common --target x86_64-unknown-linux-gnu
 
       - name: Report the image sizes
         # Flash is 4 MB and an A/B OTA layout halves that (FW-008), so size is
