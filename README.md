@@ -8,15 +8,20 @@ the main repository: [https://github.com/urwithajit9/tendrix](https://github.com
 ## Status
 
 **P2-T01 done**: the workspace builds every device image for
-`riscv32imac-unknown-none-elf` and CI builds them on every push. Nothing
-drives hardware yet — each image starts, logs its role and idles. The devices'
-behaviour arrives with P2-T04 onward.
+`riscv32imac-unknown-none-elf` and CI builds them on every push.
+
+**P2-T04 in progress**: `fw-common` has the logic the devices share —
+the button's thresholds (FW-009), the LED's precedence (FW-010), the OTA
+rollback deadline (FW-005), device identity (FW-008) and the battery
+conversion (FW-004) — with 49 host tests. The hardware bindings behind it
+(flash via `sequential-storage`, ADC, GPIO, writing an OTA partition) and
+the on-board verification of OTA rollback still need a device.
 
 ## Layout
 
 ```
 tendrix-firmware/
-├── fw-common/   shared: device roles today; storage, identity, LED, OTA, ESP-NOW with P2-T04
+├── fw-common/   shared: roles, button, LED, OTA deadline, identity, battery
 ├── fw-root/     Tendrix Root    — soil, battery
 ├── fw-leaf/     Tendrix Leaf    — climate, battery
 ├── fw-guard/    Tendrix Guard   — leak, battery

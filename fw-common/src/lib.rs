@@ -3,12 +3,24 @@
 //! `no_std` throughout: these run on an ESP32-C6 with no allocator unless one
 //! is set up deliberately.
 //!
-//! What is here today is the part that is *logic* rather than hardware, so it
-//! compiles and tests on the host too. P2-T04 adds flash storage, identity,
-//! LED and button handling, battery measurement and the OTA skeleton — all of
-//! which need the chip.
+//! Everything here is *logic* rather than hardware, so it compiles and tests
+//! on the host: the button's thresholds (FW-009), the LED's precedence
+//! (FW-010), the OTA rollback deadline (FW-005), the device id (FW-008) and
+//! the battery conversion (FW-004). That is deliberate — these are the parts
+//! that can be wrong in ways a board would not show you, and a test that
+//! runs in CI is worth more than one that needs somebody holding hardware.
+//!
+//! The bindings that *do* need the chip — flash through `sequential-storage`,
+//! the ADC, the GPIO, writing an OTA partition — sit behind the `device`
+//! feature, which every binary turns on and the host tests leave off.
 
 #![no_std]
+
+pub mod battery;
+pub mod button;
+pub mod identity;
+pub mod led;
+pub mod ota;
 
 use core::fmt;
 
