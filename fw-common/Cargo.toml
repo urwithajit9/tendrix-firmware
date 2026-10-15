@@ -1,0 +1,20 @@
+[package]
+name = "fw-common"
+description = "Shared firmware pieces: device roles, storage, identity, LED, OTA."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# No `esp-hal` yet, deliberately. Everything here so far is logic rather than
+# hardware, which means it compiles and tests on the host as well as on the
+# device — and a test that runs in CI without a board is worth more than one
+# that needs someone holding it. P2-T04 adds the parts that cannot be: flash
+# storage, identity, LED and button, battery, OTA.
+[dependencies]
+tendrix-seed = { workspace = true }
+defmt = { workspace = true }
+
+[lints]
+workspace = true

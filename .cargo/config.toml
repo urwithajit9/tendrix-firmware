@@ -1,0 +1,25 @@
+# ESP32-C6 is RISC-V (spec 03): a single core, no FPU, atomics via the A
+# extension — `riscv32imac`, not the `imc` of the older ESP32-C3.
+[build]
+target = "riscv32imac-unknown-none-elf"
+
+[target.riscv32imac-unknown-none-elf]
+# `probe-rs` over the chip's built-in USB-JTAG, so flashing needs no extra
+# hardware (spec 03 §3.x notes this is why the C6 was chosen for bring-up).
+runner = "probe-rs run --chip esp32c6"
+rustflags = [
+  # esp-hal supplies the chip's memory layout — RAM regions, the stack, the
+  # vector table — through this script. Without it the link fails on
+  # `_stack_start` and `_dram_data_start` with no hint as to why.
+  "-C", "link-arg=-Tlinkall.x",
+  # defmt's framing is assembled by the linker, and must come after.
+  "-C", "link-arg=-Tdefmt.x",
+]
+
+[env]
+# defmt filters at compile time, so this is in the build configuration rather
+# than the environment of whoever runs it.
+DEFMT_LOG = "info"
+
+# No `build-std`: riscv32imac-unknown-none-elf is tier 2 with precompiled
+# `core` and `alloc`, so building them would cost nightly for nothing.

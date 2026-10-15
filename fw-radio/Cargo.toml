@@ -1,0 +1,18 @@
+[package]
+name = "fw-radio"
+description = "Tendrix Radio: the hub's ESP-NOW to USB-serial bridge."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+fw-common = { workspace = true }
+esp-hal = { workspace = true }
+esp-backtrace = { workspace = true }
+esp-println = { workspace = true }
+defmt = { workspace = true }
+
+[lints]
+workspace = true

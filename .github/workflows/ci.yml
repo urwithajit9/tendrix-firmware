@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    # Build only: there is no hardware in CI (P2-T01). What this proves is
+    # that every device image still compiles and links for the chip, which is
+    # the half that breaks silently — a linker script or a feature flag going
+    # wrong is invisible until someone tries to flash a board.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: riscv32imac-unknown-none-elf
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Reach the private shared crates
+        # The core crates come from the main repository by tag (DEC-021), and
+        # that repository is private — so a token is needed before cargo can
+        # resolve anything at all. A read-only PAT or a fine-grained token
+        # with contents:read on urwithajit9/tendrix, stored as the
+        # CORE_REPO_TOKEN secret.
+        env:
+          TOKEN: ${{ secrets.CORE_REPO_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::CORE_REPO_TOKEN is not set. The firmware depends on" \
+                 "the private main repository by tag; without a token cargo" \
+                 "cannot resolve tendrix-seed and nothing here can build."
+            exit 1
+          fi
+          git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      # Every device image, for the chip. `--release` because that is what is
+      # flashed and what the size and LTO settings apply to.
+      - name: Build every device image
+        run: cargo build --release --workspace
+
+      - name: Lint
+        run: cargo clippy --release --workspace --all-targets -- -D warnings
+
+      # `fw-common` is deliberately free of `esp-hal` so far, so its logic can
+      # be tested without a board (P2-T01); the hardware halves arrive with
+      # P2-T04 and are tested on the bench.
+      - name: Host tests
+        run: cargo test -p fw-common --target x86_64-unknown-linux-gnu
+
+      - name: Report the image sizes
+        # Flash is 4 MB and an A/B OTA layout halves that (FW-008), so size is
+        # worth watching from the first commit rather than the first overflow.
+        run: |
+          echo "| image | bytes |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for f in target/riscv32imac-unknown-none-elf/release/fw-*; do
+            [ -x "$f" ] && [ ! -d "$f" ] || continue
+            case "$f" in *.d) continue;; esac
+            printf '| %s | %s |\n' "$(basename "$f")" "$(stat -c%s "$f")" >> "$GITHUB_STEP_SUMMARY"
+          done

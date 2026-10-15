@@ -1,0 +1,75 @@
+# Tendrix firmware (Phase 2, spec 04 §4.1).
+#
+# One binary per device, all ESP32-C6, all sharing `fw-common`. The split
+# follows the devices rather than the code: a Root in a plant pot and a Stem
+# driving mains valves have different safety stories, and a single image with
+# runtime roles would make "what is this device allowed to do?" a question
+# about configuration instead of about which binary is flashed.
+
+[workspace]
+resolver = "2"
+members = [
+    "fw-common",
+    "fw-root",
+    "fw-leaf",
+    "fw-guard",
+    "fw-stem",
+    "fw-radio",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "Proprietary"
+authors = ["Tendrix team"]
+publish = false
+
+[workspace.dependencies]
+# The shared core, by tag (DEC-021). Never vendored, never edited here: the
+# same decision logic runs on the hub and on a Sprout Stem (DEC-012), and two
+# copies would be two behaviours.
+#
+# `default-features = false` is what makes them `no_std + alloc` — P1-T04 made
+# that possible and the main repository's CI builds them for this target, but
+# this is the first thing that actually consumes them that way.
+tendrix-seed = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.1.0", default-features = false }
+tendrix-heartwood = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.1.0", default-features = false }
+tendrix-cambium = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.1.0", default-features = false }
+
+fw-common = { path = "fw-common" }
+
+esp-hal = { version = "1.2", features = ["esp32c6", "unstable"] }
+esp-hal-embassy = { version = "0.9", features = ["esp32c6"] }
+esp-backtrace = { version = "0.20", features = ["esp32c6", "panic-handler", "defmt"] }
+esp-println = { version = "0.18", features = ["esp32c6", "defmt-espflash"] }
+embassy-executor = { version = "0.10", features = ["task-arena-size-20480"] }
+embassy-time = "0.5"
+defmt = "1"
+# Genome on the wire, without prost's `std` (PRO-005). The .proto files live
+# in the main repository and are consumed by tag like everything else.
+micropb = { version = "0.6", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+indexing_slicing = "warn"
+
+# Firmware is flashed, so size and determinism matter more than build time.
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+debug = 2          # defmt and probe-rs need symbols; they do not reach the flash image.
+overflow-checks = true
+
+# A debug build still has to fit and run on the device.
+[profile.dev]
+opt-level = "s"
+debug = 2

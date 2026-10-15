@@ -1,0 +1,18 @@
+[package]
+name = "fw-guard"
+description = "Tendrix Guard: leak detection; its heartbeats gate watering (SAF-026)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+fw-common = { workspace = true }
+esp-hal = { workspace = true }
+esp-backtrace = { workspace = true }
+esp-println = { workspace = true }
+defmt = { workspace = true }
+
+[lints]
+workspace = true
