@@ -47,13 +47,23 @@ here. The same decision logic runs on the hub and on a Sprout Stem (DEC-012),
 and two copies would be two behaviours.
 
 That repository is private, so cargo needs credentials before it can resolve
-anything:
+anything.
+
+`.cargo/config.toml` sets `net.git-fetch-with-cli = true`, because cargo's
+built-in git client cannot use git's credential helper — it fails with
+"failed to acquire username/password" even where `git` itself fetches
+happily. With that, cargo uses the same credentials your pushes do.
+
+If every build still prompts, store them once:
 
 ```sh
-# one of:
-git config --global credential.helper store      # then authenticate once
-gh auth setup-git                                # if you use gh
+git config --global credential.helper store   # plaintext in ~/.git-credentials
+# or, to keep them in memory for an hour instead:
+git config --global credential.helper 'cache --timeout=3600'
 ```
+
+Then the next fetch asks once and is quiet after that. A read-only
+fine-grained token works as the password.
 
 CI needs the same, as a `CORE_REPO_TOKEN` secret with read access to
 `urwithajit9/tendrix`.

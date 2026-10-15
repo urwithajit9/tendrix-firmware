@@ -23,3 +23,14 @@ DEFMT_LOG = "info"
 
 # No `build-std`: riscv32imac-unknown-none-elf is tier 2 with precompiled
 # `core` and `alloc`, so building them would cost nightly for nothing.
+
+# The shared crates come from a *private* repository (DEC-021), and cargo's
+# built-in git client cannot use git's credential helper — it fails with
+# "failed to acquire username/password from local configuration" even when
+# `git` itself is perfectly able to fetch. Shelling out to the real `git`
+# means whatever already authenticates your pushes authenticates this too.
+#
+# CI does not need it (the token is embedded in a rewritten URL there), but
+# it costs nothing and makes a fresh clone work for a person.
+[net]
+git-fetch-with-cli = true
