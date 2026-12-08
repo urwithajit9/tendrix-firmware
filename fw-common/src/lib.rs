@@ -18,12 +18,17 @@
 
 pub mod battery;
 pub mod button;
+pub mod debounce;
 pub mod frame;
 pub mod identity;
+pub mod lease;
 pub mod led;
 pub mod link;
 pub mod ota;
 pub mod pairing;
+pub mod report;
+pub mod soil;
+pub mod wire;
 
 use core::fmt;
 

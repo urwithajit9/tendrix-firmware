@@ -16,5 +16,11 @@ publish = false
 tendrix-seed = { workspace = true }
 defmt = { workspace = true }
 
+# The hub's own decoder, by the same tag as the shared crates, so the
+# hand-written wire format in `wire` is tested against the real thing.
+[dev-dependencies]
+tendrix-genome = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.1.0" }
+prost = "0.13"
+
 [lints]
 workspace = true

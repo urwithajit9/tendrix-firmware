@@ -1,0 +1,5 @@
+/target
+/.embuild
+/secrets/*
+!/secrets/README.md
+/sdkconfig
