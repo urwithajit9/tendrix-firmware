@@ -16,6 +16,8 @@ members = [
     "fw-stem",
     "fw-radio",
 ]
+# Site-1 ESP-IDF firmware: another target and toolchain (see its Cargo.toml).
+exclude = ["fw-idf"]
 
 [workspace.package]
 version = "0.1.0"

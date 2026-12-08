@@ -1,0 +1,20 @@
+# TLS and MQTT need more than the default 3.5 KB main stack.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_PTHREAD_TASK_STACK_SIZE_DEFAULT=8192
+# FW-053: a stuck loop resets the board, and a reset leaves every output off.
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+# Logs over the USB cable to the Pi (the runbook reads them there).
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
+CONFIG_FREERTOS_HZ=1000
+# Vein's device listener is `tls_version tlsv1.3` (HUB-030); mbedTLS in
+# ESP-IDF ships with 1.3 off. Without these the handshake fails at once.
+CONFIG_MBEDTLS_SSL_PROTO_TLS1_3=y
+CONFIG_MBEDTLS_SSL_TLS1_3_KEXM_EPHEMERAL=y
+# ~1.3 MB of code: more than the default 1 MB app partition. 4 MB is the
+# smallest flash on the C6 boards in the shopping list.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y

@@ -1,0 +1,86 @@
+name: fw-idf
+
+# The site-1 images (DEC-028) live outside the no_std workspace and need
+# ESP-IDF, about 2 GB of download on a cold cache, so this runs only when
+# they or the logic they share change, not on every push.
+on:
+  push:
+    branches: [main]
+    paths: ["fw-idf/**", "fw-common/**", ".github/workflows/idf.yml"]
+  pull_request:
+    paths: ["fw-idf/**", "fw-common/**", ".github/workflows/idf.yml"]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    # Build only, as in ci.yml: no board in CI. What breaks silently here is
+    # the toolchain pin, the esp-idf-svc API and the partition size.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fw-idf
+    env:
+      # A throwaway identity: the image must compile, not connect.
+      TENDRIX_SITE: ci
+      TENDRIX_DEVICE: ci
+      TENDRIX_WIFI_SSID: ci
+      TENDRIX_WIFI_PASS: ci-password
+      TENDRIX_MQTT_URL: mqtts://192.0.2.1:8883
+      TENDRIX_PROBES: "1@0:3100:1400"
+      # Espressif's mirror; objects.githubusercontent.com stalls (RUNBOOK).
+      IDF_GITHUB_ASSETS: dl.espressif.com/github_assets
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reach the private shared crates
+        env:
+          TOKEN: ${{ secrets.CORE_REPO_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::CORE_REPO_TOKEN is not set (see ci.yml)."
+            exit 1
+          fi
+          git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+
+      # rust-toolchain.toml pins the nightly; rustup installs it on first use.
+      - name: Toolchain
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          cargo install ldproxy --locked
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.espressif
+            fw-idf/.embuild
+            fw-idf/target
+          key: idf-${{ hashFiles('fw-idf/Cargo.lock', 'fw-idf/sdkconfig.defaults', 'fw-idf/rust-toolchain.toml') }}
+          restore-keys: idf-
+
+      - name: Throwaway device certificate
+        run: |
+          mkdir -p secrets/ci
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+            -subj /CN=ci -days 1 -keyout secrets/ci/key.pem -out secrets/ci/cert.pem
+          cp secrets/ci/cert.pem secrets/ci/ca.pem
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Build both images
+        run: cargo build --release --bins
+
+      - name: Lint
+        run: cargo clippy --release --bins -- -D warnings
+
+      - name: Report the image sizes
+        # 1.3 MB each today, in a 4 MB single-app partition (sdkconfig.defaults).
+        run: |
+          echo "| image | bytes |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for b in stem sensor; do
+            printf '| %s | %s |\n' "$b" "$(stat -c%s target/riscv32imac-esp-espidf/release/$b)" >> "$GITHUB_STEP_SUMMARY"
+          done

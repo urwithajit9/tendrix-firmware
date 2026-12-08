@@ -1,0 +1,6 @@
+[toolchain]
+# riscv32imac-esp-espidf is a tier-3 target: no prebuilt std, so build-std.
+# Pinned: nightly-2026-12-06 std does not build for espidf (libc 0.2.191
+# renamed stat's time fields under it). Move forward deliberately.
+channel = "nightly-2026-10-01"
+components = ["rust-src", "rustfmt", "clippy"]

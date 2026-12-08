@@ -1,0 +1,37 @@
+# Site-1 device firmware on ESP-IDF (docs/plan/site-1-india.md, DEC-028).
+#
+# Outside the no_std workspace on purpose: it builds for a different target
+# (`riscv32imac-esp-espidf`), on nightly with build-std, and links ESP-IDF's
+# C. Everything that can be tested on a host lives in `fw-common` and is
+# tested there; this crate is the glue to Wi-Fi, MQTT, GPIO and the ADC.
+[package]
+name = "fw-idf"
+version = "0.1.0"
+edition = "2021"
+license = "Proprietary"
+publish = false
+
+[[bin]]
+name = "stem"
+harness = false
+
+[[bin]]
+name = "sensor"
+harness = false
+
+[dependencies]
+fw-common = { path = "../fw-common" }
+esp-idf-svc = "0.54"
+log = "0.4"
+anyhow = "1"
+
+[build-dependencies]
+embuild = "0.33"
+
+[profile.release]
+opt-level = "s"
+debug = true
+
+[profile.dev]
+debug = true
+opt-level = "z"

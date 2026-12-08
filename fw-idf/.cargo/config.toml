@@ -1,0 +1,17 @@
+[build]
+target = "riscv32imac-esp-espidf"
+
+[target.riscv32imac-esp-espidf]
+linker = "ldproxy"
+# On the Pi, scripts/site/flash-device.sh does this with the right port.
+runner = "espflash flash --monitor"
+
+
+[unstable]
+build-std = ["std", "panic_abort"]
+
+[env]
+MCU = "esp32c6"
+# One copy of ESP-IDF and its tools in ~/.espressif, not one per clone.
+ESP_IDF_TOOLS_INSTALL_DIR = "global"
+ESP_IDF_SDKCONFIG_DEFAULTS = { value = "sdkconfig.defaults", relative = true }
