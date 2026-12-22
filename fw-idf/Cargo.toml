@@ -1,4 +1,4 @@
-# Site-1 device firmware on ESP-IDF (docs/plan/site-1-india.md, DEC-028).
+# Site-1 device firmware on ESP-IDF (docs/plan/site-1.md, DEC-028).
 #
 # Outside the no_std workspace on purpose: it builds for a different target
 # (`riscv32imac-esp-espidf`), on nightly with build-std, and links ESP-IDF's

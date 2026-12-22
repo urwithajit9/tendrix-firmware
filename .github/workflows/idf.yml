@@ -35,16 +35,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Reach the private shared crates
-        env:
-          TOKEN: ${{ secrets.CORE_REPO_TOKEN }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::error::CORE_REPO_TOKEN is not set (see ci.yml)."
-            exit 1
-          fi
-          git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
-
       # rust-toolchain.toml pins the nightly; rustup installs it on first use.
       - name: Toolchain
         run: |

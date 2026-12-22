@@ -14,7 +14,7 @@ Rust firmware for the Tendrix ESP32-C6 devices: **Root** (soil), **Leaf** (clima
 ## Rules (same as the main repository)
 
 * No `Co-Authored-By`, "Generated with …" or any AI attribution in commit
-  messages or PR descriptions (DEC-019). Author: `urwithajit9 <urwithajit9@gmail.com>`.
+  messages or PR descriptions (DEC-019). Author: the owner's GitHub account, with its private `noreply` email.
 * Commit subjects mention the task ID, e.g. `P2-T06: read soil probe`.
 * Spec, plan and decisions live only in the main repository: https://github.com/urwithajit9/tendrix
   (`docs/spec/`, `docs/plan/`, `docs/DECISIONS.md`). Update them there.
