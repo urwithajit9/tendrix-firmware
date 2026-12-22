@@ -23,23 +23,6 @@ jobs:
           targets: riscv32imac-unknown-none-elf
       - uses: Swatinem/rust-cache@v2
 
-      - name: Reach the private shared crates
-        # The core crates come from the main repository by tag (DEC-021), and
-        # that repository is private — so a token is needed before cargo can
-        # resolve anything at all. A read-only PAT or a fine-grained token
-        # with contents:read on urwithajit9/tendrix, stored as the
-        # CORE_REPO_TOKEN secret.
-        env:
-          TOKEN: ${{ secrets.CORE_REPO_TOKEN }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::error::CORE_REPO_TOKEN is not set. The firmware depends on" \
-                 "the private main repository by tag; without a token cargo" \
-                 "cannot resolve tendrix-seed and nothing here can build."
-            exit 1
-          fi
-          git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
-
       - name: Format
         run: cargo fmt --all --check
 

@@ -3,7 +3,7 @@
 Rust firmware for the Tendrix ESP32-C6 devices: **Root** (soil), **Leaf** (climate), **Guard** (leak), **Stem** (valves/pump, incl. Sprout Solo mode) and the **Grove radio** on the hub.
 
 Part of **Tendrix**. The specification, development plan and decisions are in
-the main repository: [https://github.com/urwithajit9/tendrix](https://github.com/urwithajit9/tendrix) (private).
+the main repository: [https://github.com/urwithajit9/tendrix](https://github.com/urwithajit9/tendrix).
 
 ## Status
 
@@ -52,40 +52,13 @@ cargo test -p fw-common --target x86_64-unknown-linux-gnu   # the logic that nee
 The target, the `probe-rs` runner and the linker scripts are in
 `.cargo/config.toml`, so a plain `cargo build` cross-compiles.
 
-### The shared core is private
+### The shared core
 
 `tendrix-seed`, `tendrix-heartwood` and `tendrix-cambium` come from the main
 repository **by tag** (`core-v0.1.0`, DEC-021) — never vendored, never edited
 here. The same decision logic runs on the hub and on a Sprout Stem (DEC-012),
-and two copies would be two behaviours.
-
-That repository is private, so cargo needs credentials before it can resolve
-anything.
-
-`.cargo/config.toml` sets `net.git-fetch-with-cli = true`, because cargo's
-built-in git client cannot use git's credential helper — it fails with
-"failed to acquire username/password" even where `git` itself fetches
-happily. With that, cargo uses the same credentials your pushes do.
-
-If every build still prompts, store them once:
-
-```sh
-git config --global credential.helper store   # plaintext in ~/.git-credentials
-# or, to keep them in memory for an hour instead:
-git config --global credential.helper 'cache --timeout=3600'
-```
-
-Then the next fetch asks once and is quiet after that. A read-only
-fine-grained token works as the password.
-
-CI needs the same, as a `CORE_REPO_TOKEN` secret with read access to
-`urwithajit9/tendrix`.
-
-`Cargo.lock` is not committed yet, and should be: a flashed image wants a
-reproducible dependency set. It is absent because it cannot be generated
-without access to the private repository, and a lock recorded from a local
-path checkout would pin the wrong source. The first authenticated build
-produces the real one — commit it then.
+and two copies would be two behaviours. The main repository is public, so
+cargo fetches them without credentials.
 
 ## Flashing
 
