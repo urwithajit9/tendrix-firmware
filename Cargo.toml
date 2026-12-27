@@ -17,13 +17,13 @@ members = [
     "fw-radio",
 ]
 # Site-1 ESP-IDF firmware: another target and toolchain (see its Cargo.toml).
-exclude = ["fw-idf"]
+exclude = ["fw-idf", "fuzz"]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.80"
-license = "Proprietary"
+license = "AGPL-3.0-only"
 authors = ["Tendrix team"]
 publish = false
 
@@ -35,9 +35,9 @@ publish = false
 # `default-features = false` is what makes them `no_std + alloc` — P1-T04 made
 # that possible and the main repository's CI builds them for this target, but
 # this is the first thing that actually consumes them that way.
-tendrix-seed = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.1.0", default-features = false }
-tendrix-heartwood = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.1.0", default-features = false }
-tendrix-cambium = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.1.0", default-features = false }
+tendrix-seed = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.3.0", default-features = false }
+tendrix-heartwood = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.3.0", default-features = false }
+tendrix-cambium = { git = "https://github.com/urwithajit9/tendrix", tag = "core-v0.3.0", default-features = false }
 
 fw-common = { path = "fw-common" }
 

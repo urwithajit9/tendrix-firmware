@@ -63,7 +63,7 @@ The target, the `probe-rs` runner and the linker scripts are in
 ### The shared core
 
 `tendrix-seed`, `tendrix-heartwood` and `tendrix-cambium` come from the main
-repository **by tag** (`core-v0.1.0`, DEC-021) — never vendored, never edited
+repository **by tag** (`core-v0.3.0`, DEC-021) — never vendored, never edited
 here. The same decision logic runs on the hub and on a Sprout Stem (DEC-012),
 and two copies would be two behaviours. The main repository is public, so
 cargo fetches them without credentials.
@@ -82,3 +82,7 @@ why it was chosen for bring-up.
 `esp-hal` 1.x + `embassy`, target `riscv32imac-unknown-none-elf`, `probe-rs`,
 `defmt`, `micropb` (Genome). Spec: `docs/spec/04-firmware.md`,
 `03-hardware.md`, `06-protocols.md` in the main repository.
+
+## License
+
+GNU Affero General Public License 3.0 only, see [LICENSE](LICENSE).

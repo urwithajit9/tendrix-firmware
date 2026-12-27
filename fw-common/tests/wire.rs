@@ -12,7 +12,7 @@ use tendrix_genome::v1;
 
 fn telemetry(reading: Reading) -> v1::Telemetry {
     let mut buf = [0u8; wire::MAX_LEN];
-    let n = wire::telemetry(&mut buf, 1_765_000_000, "stem-a", -61, reading).expect("fits");
+    let n = wire::telemetry(&mut buf, 1_765_000_000, "stem-a", None, -61, reading).expect("fits");
     v1::Telemetry::decode(&buf[..n]).expect("the hub cannot decode it")
 }
 
@@ -46,6 +46,37 @@ fn a_tank_reading_is_read_by_the_hub_as_written() {
         };
         assert_eq!(r.level_pct, pct);
     }
+}
+
+#[test]
+fn a_flow_reading_is_read_by_the_hub_as_written() {
+    let t = telemetry(Reading::Flow {
+        lpm: 0.0,
+        total_l: 1234.5,
+    });
+    let Some(v1::telemetry::Reading::Flow(f)) = t.reading else {
+        // No flow must arrive as a reading: SAF-022 needs a fresh one.
+        panic!("not a flow reading: {:?}", t.reading)
+    };
+    assert_eq!((f.lpm, f.total_l), (0.0, 1234.5));
+}
+
+#[test]
+fn a_battery_is_reported_and_mains_power_is_not_a_flat_one() {
+    let mut buf = [0u8; wire::MAX_LEN];
+    // The longest message there is: every field, and an id of 32 bytes.
+    let reading = Reading::Climate {
+        sensor: u32::MAX,
+        air_temp_c: -3.25,
+        humidity_pct: 99.5,
+        light_lux: Some(812.5),
+    };
+    let id = "leaf-0123456789abcdef0123456789a";
+    let n = wire::telemetry(&mut buf, u64::MAX, id, Some(65_535), -61, reading).expect("fits");
+    let t = v1::Telemetry::decode(&buf[..n]).expect("decodes");
+    assert_eq!((t.battery_mv, t.device_id.as_str()), (65_535, id));
+    // Zero is how the hub spells "no battery" (Rings, canopy-ingest).
+    assert_eq!(telemetry(Reading::Tank { level_pct: 5.0 }).battery_mv, 0);
 }
 
 #[test]
@@ -175,7 +206,14 @@ fn a_damaged_command_is_refused_rather_than_guessed() {
 fn a_buffer_too_small_is_an_error_not_a_short_message() {
     let mut buf = [0u8; 8];
     assert_eq!(
-        wire::telemetry(&mut buf, 1, "stem-a", 0, Reading::Tank { level_pct: 0.0 }),
+        wire::telemetry(
+            &mut buf,
+            1,
+            "stem-a",
+            None,
+            0,
+            Reading::Tank { level_pct: 0.0 }
+        ),
         None
     );
     assert_eq!(wire::ack(&mut buf[..3], 1, 1, 1, true), None);

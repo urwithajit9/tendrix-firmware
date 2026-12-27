@@ -31,6 +31,7 @@ pub mod pairing;
 pub mod report;
 pub mod root;
 pub mod soil;
+pub mod stem;
 pub mod wire;
 
 use core::fmt;

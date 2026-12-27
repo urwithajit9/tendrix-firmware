@@ -1,0 +1,22 @@
+[package]
+name = "tendrix-firmware-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+fw-common = { path = "../fw-common" }
+libfuzzer-sys = "0.4"
+
+[[bin]]
+name = "air"
+path = "fuzz_targets/air.rs"
+test = false
+doc = false
+bench = false
+
+# Its own workspace: it needs nightly and the host, and the firmware neither.
+[workspace]
