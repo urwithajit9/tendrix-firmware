@@ -1,6 +1,6 @@
 //! Genome protobuf for the Wi-Fi devices (site 1), written by hand.
 //!
-//! Four messages: `Telemetry` (leak, tank, soil, climate), `ValveAck` out and
+//! Four messages: `Telemetry` (leak, tank, flow, soil, climate), `ValveAck` out and
 //! `ValveCommand` in. That is little enough that a small encoder tested
 //! against the hub's own prost types (`tests/wire.rs`) is cheaper and easier
 //! to trust than a code generator on this target.
@@ -21,6 +21,11 @@ pub enum Reading {
     Leak {
         sensor: u32,
         wet: bool,
+    },
+    /// `total_l` counts from the device's start.
+    Flow {
+        lpm: f32,
+        total_l: f64,
     },
     Tank {
         level_pct: f32,
@@ -87,6 +92,11 @@ impl Writer<'_> {
         v.to_le_bytes().into_iter().try_for_each(|b| self.byte(b))
     }
 
+    fn f64(&mut self, field: u8, v: f64) -> Option<()> {
+        self.key(field, FIXED64)?;
+        v.to_le_bytes().into_iter().try_for_each(|b| self.byte(b))
+    }
+
     fn bytes(&mut self, field: u8, v: &[u8]) -> Option<()> {
         self.key(field, LEN)?;
         self.varint(v.len() as u64)?;
@@ -112,17 +122,22 @@ impl Writer<'_> {
 
 /// Encodes a `Telemetry` into `buf`, returning its length, or `None` if it
 /// does not fit. Every field is written, zeros included, so an empty tank or
-/// a dry pad is a reading on the wire and never an absent one.
+/// a dry pad is a reading on the wire and never an absent one. The battery is
+/// the exception (FW-004): `None`, for a device on mains power, is left out.
 pub fn telemetry(
     buf: &mut [u8],
     at: u64,
     device_id: &str,
+    battery_mv: Option<u32>,
     rssi_dbm: i32,
     reading: Reading,
 ) -> Option<usize> {
     let mut w = Writer { buf, n: 0 };
     w.u64(1, at)?;
     w.bytes(2, device_id.as_bytes())?;
+    if let Some(mv) = battery_mv {
+        w.u64(3, u64::from(mv))?;
+    }
     // int32 is sign-extended to ten bytes on the wire, as protobuf requires.
     #[allow(clippy::cast_sign_loss)]
     w.u64(4, i64::from(rssi_dbm) as u64)?;
@@ -137,6 +152,10 @@ pub fn telemetry(
         Reading::Leak { sensor, wet } => w.message(12, |m| {
             m.message(1, |s| s.u64(1, u64::from(sensor)))?;
             m.u64(2, u64::from(wet))
+        })?,
+        Reading::Flow { lpm, total_l } => w.message(13, |m| {
+            m.f32(1, lpm)?;
+            m.f64(2, total_l)
         })?,
         Reading::Tank { level_pct } => w.message(14, |m| m.f32(1, level_pct))?,
         Reading::Climate {

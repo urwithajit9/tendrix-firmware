@@ -140,9 +140,15 @@ fn main() -> anyhow::Result<()> {
                         sensor: probe.sensor,
                         moisture_pct,
                     };
-                    if let Some(n) =
-                        wire::telemetry(&mut buf, fw_idf::unix_s(), fw_idf::DEVICE, 0, reading)
-                    {
+                    // No battery: this board runs from a USB adapter.
+                    if let Some(n) = wire::telemetry(
+                        &mut buf,
+                        fw_idf::unix_s(),
+                        fw_idf::DEVICE,
+                        None,
+                        0,
+                        reading,
+                    ) {
                         net.publish("telemetry", buf.get(..n).unwrap_or_default().to_vec());
                     }
                 }

@@ -188,7 +188,7 @@ fn main() -> anyhow::Result<()> {
 // hub ever needs every transition rather than the current state.
 fn send(net: &fw_idf::Net, buf: &mut [u8], reading: Reading) {
     let rssi = 0; // not measured on this board
-    if let Some(n) = wire::telemetry(buf, fw_idf::unix_s(), fw_idf::DEVICE, rssi, reading) {
+    if let Some(n) = wire::telemetry(buf, fw_idf::unix_s(), fw_idf::DEVICE, None, rssi, reading) {
         net.publish("telemetry", buf.get(..n).unwrap_or_default().to_vec());
     }
 }
