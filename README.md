@@ -28,6 +28,11 @@ What still needs a device: the hardware bindings (flash via
 partition), and the on-board halves of both tasks — OTA rollback verified
 on a board, and pairing with encrypted traffic between two of them.
 
+**P2-T06 in progress**: `fw-common::root` has the Root's measuring sequence,
+medium curve, adaptive reporting and calibration by button (FW-030…032,
+HW-003, HW-008), tested on the host. The pins and the weighing test need a
+board.
+
 ## Layout
 
 ```
