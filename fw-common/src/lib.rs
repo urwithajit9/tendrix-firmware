@@ -18,8 +18,10 @@
 
 pub mod battery;
 pub mod button;
+pub mod climate;
 pub mod debounce;
 pub mod frame;
+pub mod guard;
 pub mod identity;
 pub mod lease;
 pub mod led;

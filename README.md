@@ -11,14 +11,17 @@ the main repository: [https://github.com/urwithajit9/tendrix](https://github.com
 `riscv32imac-unknown-none-elf` and CI builds them on every push.
 
 **P2-T04 and P2-T05 in progress**: `fw-common` has the logic the devices
-share, with 85 host tests —
+share, with 183 host tests —
 
 * the button's thresholds (FW-009), the LED's precedence (FW-010), the OTA
   rollback deadline (FW-005), device identity (FW-008), the battery
   conversion (FW-004);
 * the ESP-NOW frame (FW-022), what may be accepted from the air (PRO-040),
   ACK and retry (PRO-041), the unsent-reading backlog (FW-003), losing and
-  refinding the coordinator (FW-021) and the pairing window (FW-020).
+  refinding the coordinator (FW-021) and the pairing window (FW-020);
+* the Guard's leak reporting, beeper and heartbeat (FW-040…042, HW-021…023,
+  P2-T07), and the Leaf's SHT45 and VEML7700 conversions and its
+  `ClimateReading` on the wire (HW-010, P2-T08).
 
 What still needs a device: the hardware bindings (flash via
 `sequential-storage`, ADC, GPIO, the radio itself, writing an OTA
