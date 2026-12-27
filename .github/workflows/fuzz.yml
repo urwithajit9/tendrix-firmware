@@ -1,0 +1,29 @@
+name: Fuzz
+
+# SEC-010: one hour on what reaches a device from the air or the broker. Run
+# by hand from the Actions tab; uncomment to run nightly.
+on:
+  # schedule:
+  #   - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: fuzz
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - run: cargo +nightly fuzz run air -- -max_total_time=3600 -max_len=300
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: crash-air
+          path: fuzz/artifacts/
