@@ -27,6 +27,7 @@ pub mod link;
 pub mod ota;
 pub mod pairing;
 pub mod report;
+pub mod root;
 pub mod soil;
 pub mod wire;
 

@@ -37,16 +37,59 @@ impl Calibration {
     /// that is inverted or too narrow to mean anything.
     #[must_use]
     pub fn moisture_pct(&self, raw: u16) -> Option<f32> {
-        if raw <= RAIL_MARGIN || raw >= ADC_MAX - RAIL_MARGIN {
+        if at_a_rail(raw) {
             return None;
         }
-        // checked_sub also rejects an inverted calibration (wet above dry).
-        let span = self.dry_raw.checked_sub(self.wet_raw)?;
-        if span < MIN_SPAN {
-            return None;
-        }
+        let span = self.span()?;
         let dryness = self.dry_raw - raw.clamp(self.wet_raw, self.dry_raw);
         Some(f32::from(dryness) * 100.0 / f32::from(span))
+    }
+
+    /// Whether these two points can be stored: far enough apart, the right
+    /// way round, and both really measured.
+    #[must_use]
+    pub fn usable(&self) -> bool {
+        !at_a_rail(self.dry_raw) && !at_a_rail(self.wet_raw) && self.span().is_some()
+    }
+
+    /// `None` when inverted (wet above dry) or too narrow.
+    fn span(&self) -> Option<u16> {
+        self.dry_raw
+            .checked_sub(self.wet_raw)
+            .filter(|&span| span >= MIN_SPAN)
+    }
+}
+
+const fn at_a_rail(raw: u16) -> bool {
+    raw <= RAIL_MARGIN || raw >= ADC_MAX - RAIL_MARGIN
+}
+
+/// FW-031: what a calibrated reading means in one growing medium. VWC % at 0,
+/// 25, 50, 75 and 100 % of the way from air to water, straight lines between.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Medium(pub [f32; 5]);
+
+impl Medium {
+    /// The default.
+    // shortcut: a straight line, because nobody has measured the curve yet.
+    // Replace the three middle numbers with those of the weighing test that
+    // P2-T06's ±3 points need (docs/plan/phase-2-firmware.md).
+    pub const POTTING_MIX: Self = Self([0.0, 25.0, 50.0, 75.0, 100.0]);
+
+    /// VWC % for a [`Calibration::moisture_pct`] of 0–100.
+    #[must_use]
+    pub fn vwc(&self, pct: f32) -> f32 {
+        let [a, b, c, d, e] = self.0;
+        let (from, lo, hi) = if pct < 25.0 {
+            (0.0, a, b)
+        } else if pct < 50.0 {
+            (25.0, b, c)
+        } else if pct < 75.0 {
+            (50.0, c, d)
+        } else {
+            (75.0, d, e)
+        };
+        lo + (hi - lo) * (pct - from) / 25.0
     }
 }
 
