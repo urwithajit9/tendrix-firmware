@@ -1319,8 +1319,8 @@ dependencies = [
 
 [[package]]
 name = "tendrix-seed"
-version = "0.1.0"
-source = "git+https://github.com/urwithajit9/tendrix?tag=core-v0.1.0#78eb074074ab1d23304cc7cacf05d89e55d1c520"
+version = "0.3.0"
+source = "git+https://github.com/urwithajit9/tendrix?tag=core-v0.3.0#3ea11a19463232a4fc4161e7100b78604b61e338"
 
 [[package]]
 name = "thiserror"
