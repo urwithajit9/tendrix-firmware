@@ -49,6 +49,26 @@ fn a_tank_reading_is_read_by_the_hub_as_written() {
 }
 
 #[test]
+fn a_climate_reading_is_read_by_the_hub_as_written() {
+    for lux in [Some(0.0), Some(812.5), None] {
+        let t = telemetry(Reading::Climate {
+            sensor: 7,
+            air_temp_c: -3.25,
+            humidity_pct: 0.0,
+            light_lux: lux,
+        });
+        let Some(v1::telemetry::Reading::Climate(c)) = t.reading else {
+            panic!("not a climate reading: {:?}", t.reading)
+        };
+        assert_eq!(c.sensor.map(|s| s.value), Some(7));
+        assert_eq!((c.air_temp_c, c.humidity_pct), (-3.25, 0.0));
+        // Dark is a reading; no light sensor is not one (proto3 optional).
+        assert_eq!(c.light_lux, lux);
+        assert_eq!(c.co2_ppm, None, "a Leaf has no CO2 sensor");
+    }
+}
+
+#[test]
 fn a_soil_reading_is_read_by_the_hub_as_written() {
     let t = telemetry(Reading::Soil {
         sensor: 3,

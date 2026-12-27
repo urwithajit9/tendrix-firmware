@@ -1,6 +1,6 @@
 //! Genome protobuf for the Wi-Fi devices (site 1), written by hand.
 //!
-//! Four messages: `Telemetry` (leak, tank, soil), `ValveAck` out and
+//! Four messages: `Telemetry` (leak, tank, soil, climate), `ValveAck` out and
 //! `ValveCommand` in. That is little enough that a small encoder tested
 //! against the hub's own prost types (`tests/wire.rs`) is cheaper and easier
 //! to trust than a code generator on this target.
@@ -14,9 +14,25 @@ pub const MAX_LEN: usize = 96;
 /// One reading per `Telemetry`, as in Genome's `oneof reading`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Reading {
-    Soil { sensor: u32, moisture_pct: f32 },
-    Leak { sensor: u32, wet: bool },
-    Tank { level_pct: f32 },
+    Soil {
+        sensor: u32,
+        moisture_pct: f32,
+    },
+    Leak {
+        sensor: u32,
+        wet: bool,
+    },
+    Tank {
+        level_pct: f32,
+    },
+    /// A Leaf's air (HW-010). `light_lux` is proto3 `optional`: dark is
+    /// `Some(0.0)`, no light sensor is `None`.
+    Climate {
+        sensor: u32,
+        air_temp_c: f32,
+        humidity_pct: f32,
+        light_lux: Option<f32>,
+    },
 }
 
 /// A decoded `ValveCommand`.
@@ -123,6 +139,17 @@ pub fn telemetry(
             m.u64(2, u64::from(wet))
         })?,
         Reading::Tank { level_pct } => w.message(14, |m| m.f32(1, level_pct))?,
+        Reading::Climate {
+            sensor,
+            air_temp_c,
+            humidity_pct,
+            light_lux,
+        } => w.message(11, |m| {
+            m.message(1, |s| s.u64(1, u64::from(sensor)))?;
+            m.f32(2, air_temp_c)?;
+            m.f32(3, humidity_pct)?;
+            light_lux.map_or(Some(()), |lux| m.f32(4, lux))
+        })?,
     }
     Some(w.n)
 }
